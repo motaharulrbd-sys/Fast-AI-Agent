@@ -61,7 +61,7 @@ fun FastCodeRemoteGate() {
         updateBlocked -> BlockScreen(
             title = "আপডেট করুন",
             body = cfg.message.ifBlank {
-                "FastCode-এর নতুন সংস্করণ এসেছে। পুরনো সংস্করণ আর চলবে না — অনুগ্রহ করে আপডেট করে নিন।"
+                "Fast AI-এর নতুন সংস্করণ এসেছে। পুরনো সংস্করণ আর চলবে না — অনুগ্রহ করে আপডেট করে নিন।"
             },
             primaryLabel = "এখনই আপডেট করুন",
             downloadUrl = cfg.downloadUrl
@@ -69,7 +69,7 @@ fun FastCodeRemoteGate() {
         maintenance -> BlockScreen(
             title = "রক্ষণাবেক্ষণ চলছে",
             body = cfg.message.ifBlank {
-                "কিছুক্ষণের জন্য FastCode বন্ধ রাখা হয়েছে। একটু পরে আবার চেষ্টা করুন।"
+                "কিছুক্ষণের জন্য Fast AI বন্ধ রাখা হয়েছে। একটু পরে আবার চেষ্টা করুন।"
             },
             primaryLabel = null,
             downloadUrl = ""
@@ -122,7 +122,7 @@ private fun BlockScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text("FastCode", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Text("Fast AI", fontSize = 28.sp, fontWeight = FontWeight.Bold)
             Text(title, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             Text(body, fontSize = 16.sp, textAlign = TextAlign.Center)
             if (primaryLabel != null && downloadUrl.isNotBlank()) {

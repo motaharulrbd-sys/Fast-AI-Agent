@@ -1,6 +1,6 @@
 {
-  "version_code": 29,
-  "version_name": "3.0.2",
+  "version_code": 30,
+  "version_name": "3.0.3",
   "min_supported_version_code": 27,
   "changelog": [
     "Fast AI 3.0.0: FastCode and Fast AI in one app. FastCode exactly as it was: Linux environment download and setup on the phone, Antigravity, Claude Code, OpenCode, Codex and DeepSeek agents downloaded and installed inside that Linux, terminal, code editor, browser, 200+ providers with your own API keys",
