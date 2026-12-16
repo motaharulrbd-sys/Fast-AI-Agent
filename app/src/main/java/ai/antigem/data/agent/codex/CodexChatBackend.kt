@@ -1047,7 +1047,7 @@ class CodexChatBackend(
                     _selectedModelId.value.takeIf { it.isNotBlank() }?.let { put("model", it) }
                     put("approvalPolicy", CodexPreferences.approvalPolicy(mode))
                     put("sandbox", CodexPreferences.sandboxMode(mode))
-                    put("serviceName", "AntiGem")
+                    put("serviceName", "Fast AI")
                     teamSetup?.let { put("developerInstructions", it.instructions); put("config", it.config) }
                 })
                 val tid = r.getOrNull().obj().o("thread").str("id")
@@ -1459,7 +1459,7 @@ class CodexChatBackend(
             _selectedModelId.value.takeIf { it.isNotBlank() }?.let { put("model", it) }
             put("approvalPolicy", CodexPreferences.approvalPolicy(mode))
             put("sandbox", CodexPreferences.sandboxMode(mode))
-            put("serviceName", "AntiGem")
+            put("serviceName", "Fast AI")
             teamSetup?.let { put("developerInstructions", it.instructions); put("config", it.config) }
         })
         val tid = r.getOrNull().obj().o("thread").str("id")
