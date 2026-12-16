@@ -2783,7 +2783,7 @@
     "crash.activity.noBrowserFoundTheReportIs": "No browser found. The report is copied.",
     "crash.activity.shareCrashReport": "Share crash report",
     "crash.activity.nothingToShareWith": "Nothing to share with",
-    "crash.activity.oopsAntigemTrippedOverSomething": "Oops! FastCode tripped over something",
+    "crash.activity.oopsAntigemTrippedOverSomething": "Oops! Fast AI tripped over something",
     "crash.activity.anErrorHappenedAndTheApp": "An error happened and the app had to stop. Sorry about that! Reporting it on GitHub helps get it fixed.",
     "crash.activity.reportOnGithub": "Report on GitHub",
     "crash.activity.restartApp": "Restart app",
