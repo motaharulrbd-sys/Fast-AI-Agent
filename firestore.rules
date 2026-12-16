@@ -1,0 +1,56 @@
+rules_version = '2';
+
+// FastCode (fastcode-67de9) — secure rules.
+// Paste in Firebase Console > Firestore Database > Rules > Publish.
+// Only the admin email can write config or block users. Everyone else
+// can only READ the public app config and manage their OWN user doc
+// (and can never unblock themselves or touch anyone else's data).
+// IMPORTANT ORDER: create the admin account first (Authentication >
+// Users > Add user with the admin email), THEN publish these rules —
+// that way nobody else can ever register the admin email.
+// (No email_verified check: a console-created admin account is not
+// email-verified, so requiring it would lock the admin out of saving.)
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'motaharul.r.bd@gmail.com';
+    }
+
+    // Public app config: anyone may read (force-update check needs it
+    // before login), only admin may write.
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // User records: owner creates/updates own doc with limited fields,
+    // admin can read all and block/unblock.
+    match /users/{userId} {
+      allow read: if isAdmin()
+        || (request.auth != null && request.auth.uid == userId);
+
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(
+             ['email', 'appVersion', 'versionCode', 'lastSeen', 'createdAt'])
+        && request.resource.data.email == request.auth.token.email;
+
+      // Owner may refresh own profile fields but never change
+      // 'blocked' or 'email'; admin may change anything (block).
+      allow update: if isAdmin()
+        || (request.auth != null
+            && request.auth.uid == userId
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['appVersion', 'versionCode', 'lastSeen']));
+
+      allow delete: if isAdmin();
+    }
+
+    // Everything else: fully locked.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

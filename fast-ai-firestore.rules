@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: is the signed-in user the admin (owner)?
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == "motaharulm49@gmail.com";
+    }
+
+    // User profile and private user data (original app rules)
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Admin can read the user list and update ban status
+    match /users/{userId} {
+      allow read: if isAdmin();
+      // Admin may ONLY flip the banned flag — nothing else on the profile.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['banned']);
+    }
+
+    // Admin reads users' API-key STATUS (metadata only, never keys)
+    match /users/{userId}/keyStatus/{providerId} {
+      allow read: if isAdmin()
+        || (request.auth != null && request.auth.uid == userId);
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(
+             ['provider', 'hasKey', 'maskedSuffix', 'keyAddedAt', 'keyUpdatedAt'])
+        && request.resource.data.provider is string
+        && request.resource.data.hasKey is bool
+        && request.resource.data.maskedSuffix is string
+        && request.resource.data.maskedSuffix.size() <= 4;
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Account-saved API keys (v2.2.1): encrypted payload, OWNER ONLY.
+    // Admin role gets NO read here - admin panel sees keyStatus (last 4) only.
+    match /users/{userId}/keyVault/{providerId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Auto-update: anyone may READ the published update (version + APK link,
+    // nothing sensitive) so the app can prompt even before sign-in / without
+    // google-services. Only the admin can publish it.
+    match /config/update {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Remote config: announcement + feature flags
+    match /config/{docId} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+
+    // Notification history: admin sends, signed-in app users read
+    match /announcements/{notifId} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+  }
+}
