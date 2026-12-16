@@ -1,0 +1,5 @@
+{
+  "_comment": "Fast AI Firebase web config (public client config, same values as the admin panel; security comes from Auth + Firestore rules). Used only to read config/update for auto-update when the Firebase SDK has no google-services.json for ai.fastcod yet.",
+  "firebaseProjectId": "fast-ai-43cdf",
+  "firebaseApiKey": "AIzaSyCKZFOFBN9l5DoBXpGaUR1yorWb6rPRXGQ"
+}
