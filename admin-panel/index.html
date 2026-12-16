@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>FastCode Admin Panel</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:system-ui,sans-serif;background:#0f1512;color:#e8f5ee;margin:0;padding:14px}
+  .card{max-width:640px;margin:18px auto;background:#17211b;border:1px solid #24382c;border-radius:16px;padding:20px}
+  h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:26px 0 6px;color:#3ddc84}
+  .sub{color:#9db8a8;font-size:13px;margin-bottom:14px}
+  label{display:block;font-size:13px;color:#9db8a8;margin:14px 0 4px}
+  input,textarea{width:100%;background:#0f1512;color:#e8f5ee;border:1px solid #2c4636;border-radius:10px;padding:10px;font-size:15px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+  button{background:#0fb86a;color:#04150b;border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;width:100%;margin-top:18px}
+  button.ghost{background:transparent;color:#9db8a8;border:1px solid #2c4636}
+  button.small{width:auto;margin:0;padding:7px 12px;font-size:13px}
+  button.danger{background:#5a2320;color:#ffb4ab}
+  #msg{margin-top:12px;font-size:14px;min-height:20px}
+  .ok{color:#3ddc84}.err{color:#ff7b72}
+  input[type=checkbox]{width:auto;transform:scale(1.4);flex:none}
+  .hint{font-size:12px;color:#7d9687;margin-top:2px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .stat{background:#0f1512;border:1px solid #24382c;border-radius:12px;padding:12px;text-align:center}
+  .stat b{font-size:24px;display:block;color:#3ddc84}.stat span{font-size:12px;color:#9db8a8}
+  .user{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0f1512;border:1px solid #24382c;border-radius:12px;padding:10px 12px;margin-top:8px}
+  .user .em{font-size:14px;word-break:break-all}.user .meta{font-size:12px;color:#7d9687}
+  .badge{font-size:11px;padding:2px 8px;border-radius:99px;background:#24382c;color:#9db8a8}
+  .badge.blocked{background:#5a2320;color:#ffb4ab}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>⚡ FastCode Admin Panel</h1>
+  <div class="sub">শুধু অ্যাডমিনের জন্য — এখান থেকে সব ইউজারের অ্যাপ নিয়ন্ত্রণ করা যাবে।</div>
+
+  <div id="loginBox">
+    <label>অ্যাডমিন ইমেইল</label>
+    <input id="email" type="email" autocomplete="username" value="motaharul.r.bd@gmail.com">
+    <label>পাসওয়ার্ড</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <button id="loginBtn">লগইন করুন</button>
+    <div class="hint">প্রথমবার হলে Firebase Console → Authentication → Users থেকে এই ইমেইলের পাসওয়ার্ড সেট করে নিন।</div>
+  </div>
+
+  <div id="panelBox" style="display:none">
+    <h2>📊 পরিসংখ্যান (Stats)</h2>
+    <div class="stats">
+      <div class="stat"><b id="stTotal">–</b><span>মোট ইউজার</span></div>
+      <div class="stat"><b id="stBlocked">–</b><span>ব্লক করা</span></div>
+      <div class="stat"><b id="stVersions">–</b><span>ভার্সন সংখ্যা</span></div>
+    </div>
+    <div id="versionList" class="hint" style="margin-top:8px"></div>
+
+    <h2>🔄 আপডেট নিয়ন্ত্রণ</h2>
+    <label>সর্বনিম্ন সংস্করণ কোড (minVersionCode)</label>
+    <input id="minVersionCode" type="number" min="0">
+    <div class="hint">এর চেয়ে পুরনো সংস্করণ চলবে না, আপডেট স্ক্রিন দেখাবে। 0 = বন্ধ।</div>
+    <label>সর্বশেষ সংস্করণ (latestVersion)</label>
+    <input id="latestVersion" type="text" placeholder="1.0.0">
+    <label>ডাউনলোড লিংক (downloadUrl)</label>
+    <input id="downloadUrl" type="url" placeholder="https://.../FastCode.apk">
+    <label>বার্তা (message) — আপডেট/রক্ষণাবেক্ষণ স্ক্রিনে দেখাবে</label>
+    <textarea id="message" rows="2"></textarea>
+    <div class="row"><span>ফোর্স আপডেট (forceUpdate)</span><input id="forceUpdate" type="checkbox"></div>
+
+    <h2>📢 ঘোষণা ও রক্ষণাবেক্ষণ</h2>
+    <label>ঘোষণা (announcement) — অ্যাপের ওপরে ব্যানার, খালি = নেই</label>
+    <textarea id="announcement" rows="2"></textarea>
+    <div class="row"><span>রক্ষণাবেক্ষণ মোড (maintenanceMode) — অ্যাপ সাময়িক বন্ধ</span><input id="maintenanceMode" type="checkbox"></div>
+
+    <h2>🎛️ ফিচার ফ্ল্যাগ (Feature Flags)</h2>
+    <div class="hint">প্রতি লাইনে নাম=true/false — বন্ধ করলে ওই ফিচার অ্যাপে লুকিয়ে যাবে।</div>
+    <textarea id="featureFlags" rows="4" placeholder="linuxTerminal=true&#10;aiAgents=true&#10;browser=true"></textarea>
+
+    <button id="saveBtn">সেভ করুন</button>
+
+    <h2>👥 ইউজার তালিকা</h2>
+    <div class="hint">অ্যাপে লগইন করা ইউজাররা এখানে আসবে। ব্লক করলে ওই ইউজারের অ্যাপ বন্ধ থাকবে।</div>
+    <div id="userList"><div class="hint">লোড হচ্ছে…</div></div>
+    <button id="refreshUsers" class="ghost">ইউজার তালিকা রিফ্রেশ</button>
+
+    <button id="logoutBtn" class="ghost">লগআউট</button>
+  </div>
+  <div id="msg"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyAzjFsj2MdfqmGWZkh6CBKc3Hp08NNg6Wc",
+    authDomain: "fastcode-67de9.firebaseapp.com",
+    projectId: "fastcode-67de9",
+    storageBucket: "fastcode-67de9.firebasestorage.app",
+    messagingSenderId: "832449436040",
+    appId: "1:832449436040:web:2e17f11635d3a64672823d"
+  };
+  const ADMIN_EMAIL = "motaharul.r.bd@gmail.com";
+
+  const $ = id => document.getElementById(id);
+  const msg = (t, ok) => { $("msg").textContent = t; $("msg").className = ok ? "ok" : "err"; };
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+  const docRef = () => db.collection("config").doc("app");
+
+  async function loadConfig() {
+    const snap = await docRef().get();
+    const d = snap.exists ? snap.data() : {};
+    $("minVersionCode").value = d.minVersionCode ?? 0;
+    $("latestVersion").value = d.latestVersion ?? "";
+    $("downloadUrl").value = d.downloadUrl ?? "";
+    $("message").value = d.message ?? "";
+    $("announcement").value = d.announcement ?? "";
+    $("forceUpdate").checked = !!d.forceUpdate;
+    $("maintenanceMode").checked = !!d.maintenanceMode;
+    $("featureFlags").value = Object.entries(d.featureFlags || {})
+      .map(([k, v]) => `${k}=${v}`).join("\n");
+  }
+
+  async function loadUsers() {
+    const box = $("userList");
+    try {
+      const snap = await db.collection("users").limit(500).get();
+      const users = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const blocked = users.filter(u => u.blocked).length;
+      const versions = {};
+      users.forEach(u => { const v = u.appVersion || "অজানা"; versions[v] = (versions[v] || 0) + 1; });
+      $("stTotal").textContent = users.length;
+      $("stBlocked").textContent = blocked;
+      $("stVersions").textContent = Object.keys(versions).length;
+      $("versionList").textContent = Object.entries(versions)
+        .map(([v, n]) => `v${v}: ${n} জন`).join("  •  ");
+      if (!users.length) {
+        box.innerHTML = '<div class="hint">এখনো কোনো ইউজার নেই — অ্যাপে লগইন হলেই এখানে দেখা যাবে।</div>';
+        return;
+      }
+      box.innerHTML = "";
+      users.forEach(u => {
+        const div = document.createElement("div");
+        div.className = "user";
+        div.innerHTML =
+          '<div><div class="em">' + esc(u.email || u.id) + '</div>' +
+          '<div class="meta">v' + esc(u.appVersion || "?") +
+          (u.lastSeen ? " • শেষ দেখা: " + esc(new Date(u.lastSeen).toLocaleString("bn-BD")) : "") +
+          '</div></div>' +
+          '<span class="badge' + (u.blocked ? " blocked" : "") + '">' + (u.blocked ? "ব্লক" : "সক্রিয়") + "</span>";
+        const btn = document.createElement("button");
+        btn.className = "small" + (u.blocked ? "" : " danger");
+        btn.textContent = u.blocked ? "আনব্লক" : "ব্লক";
+        btn.onclick = async () => {
+          btn.disabled = true;
+          try {
+            await db.collection("users").doc(u.id).set({ blocked: !u.blocked }, { merge: true });
+            msg((u.blocked ? "আনব্লক" : "ব্লক") + " হয়েছে: " + (u.email || u.id), true);
+            loadUsers();
+          } catch (e) { msg("ব্যর্থ: " + e.message, false); btn.disabled = false; }
+        };
+        div.appendChild(btn);
+        box.appendChild(div);
+      });
+    } catch (e) {
+      box.innerHTML = '<div class="hint">ইউজার তালিকা পড়া যায়নি: ' + esc(e.message) + "</div>";
+    }
+  }
+
+  auth.onAuthStateChanged(async user => {
+    if (user && user.email && user.email.toLowerCase() === ADMIN_EMAIL) {
+      $("loginBox").style.display = "none";
+      $("panelBox").style.display = "block";
+      try { await loadConfig(); msg("লগইন হয়েছে: " + user.email, true); }
+      catch (e) { msg("ডেটা পড়া যায়নি: " + e.message, false); }
+      loadUsers();
+    } else {
+      if (user) { msg("এই ইমেইল অ্যাডমিন নয় — লগআউট করা হয়েছে।", false); auth.signOut(); }
+      $("loginBox").style.display = "block";
+      $("panelBox").style.display = "none";
+    }
+  });
+
+  $("loginBtn").onclick = async () => {
+    const email = $("email").value.trim().toLowerCase();
+    if (email !== ADMIN_EMAIL) { msg("শুধু অ্যাডমিন ইমেইল দিয়ে লগইন করা যাবে।", false); return; }
+    try { await auth.signInWithEmailAndPassword(email, $("password").value); }
+    catch (e) { msg("লগইন ব্যর্থ: " + e.message, false); }
+  };
+  $("logoutBtn").onclick = () => auth.signOut();
+  $("refreshUsers").onclick = loadUsers;
+
+  $("saveBtn").onclick = async () => {
+    const flags = {};
+    for (const line of $("featureFlags").value.split("\n")) {
+      const [k, v] = line.split("=").map(s => (s || "").trim());
+      if (k) flags[k] = v !== "false";
+    }
+    try {
+      await docRef().set({
+        minVersionCode: parseInt($("minVersionCode").value || "0", 10),
+        latestVersion: $("latestVersion").value.trim(),
+        downloadUrl: $("downloadUrl").value.trim(),
+        message: $("message").value.trim(),
+        announcement: $("announcement").value.trim(),
+        forceUpdate: $("forceUpdate").checked,
+        maintenanceMode: $("maintenanceMode").checked,
+        featureFlags: flags,
+        updatedAt: Date.now()
+      }, { merge: true });
+      msg("সেভ হয়েছে ✅ ইউজারদের অ্যাপে পরের বার খুললেই কার্যকর হবে।", true);
+    } catch (e) { msg("সেভ ব্যর্থ: " + e.message, false); }
+  };
+</script>
+</body>
+</html>
