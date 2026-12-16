@@ -164,7 +164,7 @@ object ChrootManager {
      */
     fun leaveIfNotInThisBuild(context: Context) {
         if (ai.antigem.BuildConfig.HAS_CHROOT || !AuthPreferences(context).isChrootModeSync()) return
-        Log.i(TAG, "this build has no Ubuntu chroot: the phone runs on AntiGem's environment again")
+        Log.i(TAG, "this build has no Ubuntu chroot: the phone runs on Fast AI's environment again")
         runBlocking { useTermux(context) }
     }
 
@@ -304,7 +304,7 @@ object ChrootManager {
         val process = try {
             ProcessBuilder("su", "-c", line).start()
         } catch (e: IOException) {
-            return@withContext SuResult(-1, emptyList(), "su is not available: this phone is not rooted, or AntiGem has no root access")
+            return@withContext SuResult(-1, emptyList(), "su is not available: this phone is not rooted, or Fast AI has no root access")
         }
         val out = Collections.synchronizedList(mutableListOf<String>())
         val err = StringBuffer()

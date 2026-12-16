@@ -431,7 +431,7 @@ object YouTubeMediaSessionManager {
         ensureChannelCreated(context)
         registerReceiver(context)
 
-        mediaSession = MediaSession(context, "AntiGemYouTubeMedia").apply {
+        mediaSession = MediaSession(context, "Fast AIYouTubeMedia").apply {
             setCallback(object : MediaSession.Callback() {
                 override fun onPlay() {
                     runOnMainThread { play() }

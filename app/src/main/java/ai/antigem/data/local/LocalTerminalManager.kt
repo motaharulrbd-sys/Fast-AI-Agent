@@ -100,7 +100,7 @@ class LocalPtySession(
     /** The runtime already prepared off the main thread for this session, if any. */
     preparedForChroot: Boolean? = null
 ) : TerminalSessionClient {
-    private val TAG = "AntiGemTerminal"
+    private val TAG = "Fast AITerminal"
 
     var assignedPaneId: String? = initialPaneId
     var assignedWindowId: String? = initialWindowId
@@ -1195,7 +1195,7 @@ class LocalPtySession(
 }
 
 object LocalTerminalManager {
-    private const val TAG = "AntiGemTerminal"
+    private const val TAG = "Fast AITerminal"
     private const val TMUX_SESSION_NAME = "antigem"
 
     var lastKnownCols: Int = 60
