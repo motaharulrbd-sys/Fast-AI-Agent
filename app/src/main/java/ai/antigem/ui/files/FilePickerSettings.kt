@@ -107,7 +107,7 @@ fun FilePickerSettingsCard(modifier: Modifier = Modifier) {
                 } else {
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(
-                        onClick = { open(AntiGemDocumentsProvider.ROOT_HOME, "${AntiGemDocumentsProvider.ROOT_HOME}:") },
+                        onClick = { open(AntiGemDocumentsProvider.ROOT_HOME, "${Fast AIDocumentsProvider.ROOT_HOME}:") },
                         enabled = enabled
                     ) {
                         Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, modifier = Modifier.size(16.dp))
@@ -123,7 +123,7 @@ fun FilePickerSettingsCard(modifier: Modifier = Modifier) {
             Section(Icons.Outlined.Terminal, L.common.ubuntuChroot) {
                 Hint(
                     "Ubuntu's home folder, read and written through the chroot's IDE bridge as your Ubuntu user. " +
-                        "It works while the chroot runs (with \"Keep running\", also when AntiGem is closed); otherwise the " +
+                        "It works while the chroot runs (with \"Keep running\", also when Fast AI is closed); otherwise the " +
                         "picker says that Ubuntu is not running."
                 )
                 Spacer(Modifier.height(6.dp))
@@ -137,7 +137,7 @@ fun FilePickerSettingsCard(modifier: Modifier = Modifier) {
                 }
                 Spacer(Modifier.height(4.dp))
                 OutlinedButton(
-                    onClick = { open(AntiGemDocumentsProvider.ROOT_CHROOT, "${AntiGemDocumentsProvider.ROOT_CHROOT}:$home") },
+                    onClick = { open(AntiGemDocumentsProvider.ROOT_CHROOT, "${Fast AIDocumentsProvider.ROOT_CHROOT}:$home") },
                     enabled = enabled && chrootShown
                 ) {
                     Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, modifier = Modifier.size(16.dp))
