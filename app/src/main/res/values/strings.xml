@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Fast AI</string>
     <string name="fastai_accessibility_service_description">Fast AI Phone Control: lets Fast AI carry out your spoken or typed commands in other apps — for example tapping a button you name, typing text you dictate, scrolling, or going back. It acts only when you give a command. Screen content is never stored or sent anywhere.</string>
-    <string name="anti_term_name">AntiTerm</string>
+    <string name="anti_term_name">Fast AI Terminal</string>
     <string name="interceptor_name">Interceptor</string>
     <string name="termux_name">Termux</string>
     <string name="accessibility_service_name">Fast AI Android Automation</string>
