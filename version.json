@@ -1,8 +1,9 @@
 {
-  "version_code": 30,
-  "version_name": "3.0.3",
+  "version_code": 31,
+  "version_name": "3.0.4",
   "min_supported_version_code": 27,
   "changelog": [
+    "Fast AI 3.0.4: Codex agent fixed \u2014 its libraries (openssl) now upgrade with it, and a broken install repairs itself",
     "Fast AI 3.0.3: Linux environment setup fixed, all visible names are Fast AI",
     "Fast AI 3.0.0: FastCode and Fast AI in one app. FastCode exactly as it was: Linux environment download and setup on the phone, Antigravity, Claude Code, OpenCode, Codex and DeepSeek agents downloaded and installed inside that Linux, terminal, code editor, browser, 200+ providers with your own API keys",
     "Fast AI inside: BYOK chat, API Hub with encrypted keys, Live Voice with the four characters, Image Studio, Website and App Builder, phone control, and auto-update from the admin panel inside the app"

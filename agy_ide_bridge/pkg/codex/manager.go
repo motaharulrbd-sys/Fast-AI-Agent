@@ -149,6 +149,7 @@ type Manager struct {
 	gen      int64
 	starting chan struct{} // closed when the current start attempt is over
 	startErr error
+	linkRepairAt time.Time // last automatic dependency repair after a link failure
 	initInfo json.RawMessage
 	logs     []string
 
@@ -408,7 +409,38 @@ func (m *Manager) Ensure(ctx context.Context) (*process, error) {
 	}
 }
 
+// start starts app-server; on a native Termux install whose binary cannot link (its libraries in the prefix
+// are older than the ones the package was built against — apt does not upgrade unversioned dependencies),
+// it repairs the dependencies once and retries, so the user never has to fix packages by hand.
 func (m *Manager) start() (*process, error) {
+	p, err := m.startOnce()
+	if err == nil || !m.termuxNative() || !strings.Contains(err.Error(), "CANNOT LINK EXECUTABLE") {
+		return p, err
+	}
+	m.mu.Lock()
+	recent := time.Since(m.linkRepairAt) < 10*time.Minute
+	if !recent {
+		m.linkRepairAt = time.Now()
+	}
+	m.mu.Unlock()
+	if recent {
+		return p, err
+	}
+	m.addLog("Codex cannot link against the installed libraries; upgrading its dependencies (openssl, libc++, git) and retrying…")
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
+	defer cancel()
+	j := &installJob{Kind: "repair", Running: true, Started: time.Now()}
+	if rerr := m.installTermuxPackage(ctx, j); rerr != nil {
+		m.addLog("Dependency repair failed: " + rerr.Error())
+		return nil, err
+	}
+	m.verMu.Lock()
+	m.version = ""
+	m.verMu.Unlock()
+	return m.startOnce()
+}
+
+func (m *Manager) startOnce() (*process, error) {
 	bin, err := m.ResolveBinary()
 	if err != nil {
 		return nil, err

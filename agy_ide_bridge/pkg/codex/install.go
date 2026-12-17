@@ -73,6 +73,9 @@ func (m *Manager) install(ctx context.Context, j *installJob, update bool) error
 			return err
 		}
 		m.afterInstall(j)
+		if bin, err := m.ResolveBinary(); err == nil && m.Version(bin) == "" {
+			return fmt.Errorf("the Codex package is installed, but %s does not start on this device", bin)
+		}
 		return nil
 	}
 	if update {
@@ -231,8 +234,12 @@ func (m *Manager) installTermuxPackage(ctx context.Context, j *installJob) error
 			return err
 		}
 	}
-	// installing an installed package upgrades it to the newest version
-	return m.runLogged(ctx, j, bin, "install", "-y", "codex")
+	// Codex's package declares its dependencies (git, libc++, openssl) without versions, so apt leaves an
+	// already-installed older openssl alone — but the codex binary is built against the repository's current
+	// one and then cannot start ("library libssl.so.4 not found" when the bootstrap's openssl is older).
+	// Naming the dependencies too upgrades each to the newest version (installing an installed package
+	// upgrades it), so the libraries always match the binary.
+	return m.runLogged(ctx, j, bin, "install", "-y", "codex", "git", "libc++", "openssl")
 }
 
 // afterInstall forgets the cached version and restarts a running app-server on its next use.
