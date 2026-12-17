@@ -190,12 +190,16 @@ android {
     // a beta release is "AntiGem Beta" on the home screen (src/beta/res); debug builds stay "AntiGem Dev"
     if (isBetaBuild) sourceSets.getByName("release").res.srcDir("src/beta/res")
 
+    // One fixed keystore for every build (stored in the repo as fastai.p12.b64, decoded by CI like the other
+    // binaries). Without it AGP generates a fresh debug key on each CI runner, so every APK has a different
+    // signature and Android refuses to install it over the previous version ("package appears to be invalid").
     signingConfigs {
-        create("release") {
-            storeFile = file("release.jks")
-            storePassword = "123456"
-            keyAlias = "antigem"
-            keyPassword = "123456"
+        create("fastai") {
+            storeFile = file("fastai.p12")
+            storePassword = "fastai123"
+            keyAlias = "fastai"
+            keyPassword = "fastai123"
+            storeType = "PKCS12"
         }
     }
 
@@ -203,6 +207,7 @@ android {
     // release (ai.antigem) 1236/1237/8767, debug (ai.antidev, see androidComponents below) 1238/1239/8768
     buildTypes {
         debug {
+            signingConfig = signingConfigs.getByName("fastai")
             buildConfigField("int", "BRIDGE_PORT", "1238")
             buildConfigField("int", "HUB_PORT", "1239")
             buildConfigField("int", "BROWSER_MCP_PORT", "8768")
@@ -216,7 +221,7 @@ android {
             buildConfigField("boolean", "HAS_CHROOT", "${hasChroot("release")}")
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName("fastai")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
