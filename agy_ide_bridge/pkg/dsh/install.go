@@ -212,9 +212,10 @@ func (m *Manager) ensureTermuxPackages(ctx context.Context, j *installJob) error
 	bin := filepath.Join(prefix, "bin", "pkg")
 	if _, err := os.Stat(bin); err != nil {
 		bin = filepath.Join(prefix, "bin", "apt-get")
-		if err := m.runLogged(ctx, j, "", bin, "update"); err != nil {
-			return err
-		}
+	}
+	// Refresh the package index first: a stale index lists versions the mirror no longer hosts (404 on install).
+	if err := m.runLogged(ctx, j, "", bin, "update"); err != nil {
+		j.logf("Package index update did not fully succeed (%v); trying the install anyway", err)
 	}
 	// installing an installed package upgrades it to the newest version
 	if err := m.runLogged(ctx, j, "", bin, append([]string{"install", "-y"}, need...)...); err != nil {

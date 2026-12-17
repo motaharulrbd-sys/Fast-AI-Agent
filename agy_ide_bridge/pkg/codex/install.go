@@ -230,9 +230,11 @@ func (m *Manager) installTermuxPackage(ctx context.Context, j *installJob) error
 	bin := filepath.Join(m.termuxPrefix(), "bin", "pkg")
 	if _, err := os.Stat(bin); err != nil {
 		bin = filepath.Join(m.termuxPrefix(), "bin", "apt-get")
-		if err := m.runLogged(ctx, j, bin, "update"); err != nil {
-			return err
-		}
+	}
+	// Refresh the package index first: a stale index lists versions the mirror no longer hosts (404 on install).
+	// Best effort — if one repo fails, the install can still work from the lists already on the phone.
+	if err := m.runLogged(ctx, j, bin, "update"); err != nil {
+		j.logf("Package index update did not fully succeed (%v); trying the install anyway", err)
 	}
 	// Codex's package declares its dependencies (git, libc++, openssl) without versions, so apt leaves an
 	// already-installed older openssl alone — but the codex binary is built against the repository's current

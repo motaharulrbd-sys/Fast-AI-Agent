@@ -3149,6 +3149,19 @@ private val HTML_SRC_ATTR_REGEX = Regex("""\bsrc\s*=\s*["']([^"']+)["']""", Rege
 private val HTML_TITLE_ATTR_REGEX = Regex("""\b(title|aria-label)\s*=\s*["']([^"']*)["']""", RegexOption.IGNORE_CASE)
 
 private fun parseErrorPayloadToBlock(raw: String): MarkdownBlock.AgentError {
+    // A provider account with no credit is the user's billing, not an app bug — say so plainly.
+    if (raw.contains("credit balance is too low", ignoreCase = true) ||
+        raw.contains("insufficient credit", ignoreCase = true) ||
+        raw.contains("insufficient_quota", ignoreCase = true)
+    ) {
+        return MarkdownBlock.AgentError(
+            title = "Credit শেষ",
+            userMessage = "এই API key-র অ্যাকাউন্টে টাকা/credit নেই, তাই উত্তর আসছে না। " +
+                "অ্যাকাউন্টে credit যোগ করো, অথবা অন্য key/model ব্যবহার করো।",
+            shortError = raw.trim().lines().lastOrNull()?.trim() ?: "",
+            fullError = ""
+        )
+    }
     try {
         val trimmed = raw.trim()
         if (trimmed.startsWith("{") && trimmed.endsWith("}")) {

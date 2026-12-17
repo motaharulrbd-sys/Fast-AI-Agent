@@ -540,7 +540,36 @@ object LocalEnvironmentManager {
      * in the background; it needs the network (without it, tried again at the next start). When nothing is missing
      * this is only a file check per package.
      */
+    /**
+     * The bootstrap rootfs ships apt sources pointing at a stale Termux mirror (mirrors.aliyun.com): its index
+     * lists package versions the mirror no longer hosts, so installs fail with 404 (codex, ripgrep, android-tools…).
+     * Rewrite those sources to the official mirror (packages.termux.dev) so every pkg/apt install — agents, ADB,
+     * terminal — uses a current index. Idempotent; only the stale host is touched.
+     */
+    fun ensureAptMirror(context: Context) {
+        try {
+            val aptDir = File(getPrefixDir(context.applicationContext), "etc/apt")
+            val files = mutableListOf(File(aptDir, "sources.list"))
+            File(aptDir, "sources.list.d").listFiles { f -> f.name.endsWith(".list") }?.let { files += it }
+            for (f in files) {
+                if (!f.isFile) continue
+                val text = f.readText()
+                val fixed = text.replace(
+                    Regex("https?://mirrors\\.aliyun\\.com/termux/"),
+                    "https://packages.termux.dev/apt/"
+                )
+                if (fixed != text) {
+                    f.writeText(fixed)
+                    Log.d(TAG, "Rewrote stale apt mirror in ${f.name} to packages.termux.dev")
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "ensureAptMirror failed: ${e.message}")
+        }
+    }
+
     fun ensureDefaultPackages(context: Context) {
+        ensureAptMirror(context)
         val appContext = context.applicationContext
         val prefs = appContext.getSharedPreferences("anti_gem_terminal_prefs", Context.MODE_PRIVATE)
         val prefixDir = getPrefixDir(appContext)
@@ -562,7 +591,7 @@ object LocalEnvironmentManager {
             val keep = "-o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold"
             val names = toInstall.joinToString(" ") { it.first }
             // --reinstall only changes the installed ones (a damaged termux-api); the missing ones are installed
-            val command = "apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q $keep " +
+            val command = "(apt-get update -q || true) && DEBIAN_FRONTEND=noninteractive apt-get install -y -q $keep " +
                 (if (damaged) "--reinstall " else "") + names
             val result = executeCommand(command = command, context = appContext, timeoutSeconds = 600)
             if (result.exitCode == 0) {
@@ -1930,7 +1959,7 @@ object LocalEnvironmentManager {
         updateInstallNotification(context, L.local.environmentManager.completingLinuxEnvironment, L.local.environmentManager.installingNames(names), -1, force = true)
         val keep = "-o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold"
         val result = executeCommand(
-            command = "apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q $keep --reinstall $names",
+            command = "(apt-get update -q || true) && DEBIAN_FRONTEND=noninteractive apt-get install -y -q $keep --reinstall $names",
             context = context,
             timeoutSeconds = 900,
             onOutputLine = { line -> if (line.isNotBlank()) log(line) }
