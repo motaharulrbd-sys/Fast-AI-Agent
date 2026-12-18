@@ -1,8 +1,9 @@
 {
-  "version_code": 33,
-  "version_name": "3.0.6",
+  "version_code": 34,
+  "version_name": "3.0.7",
   "min_supported_version_code": 27,
   "changelog": [
+    "Fast AI 3.0.7: Telegram join banner on app open, controlled from the admin panel",
     "Fast AI 3.0.6: package installs fixed — the stale download mirror is replaced with the official Termux mirror and the package list refreshes before every install, so Codex, DeepSeek and ADB install again",
     "Fast AI 3.0.5: every build now uses the same signing key, so new versions install over the old one",
     "Fast AI 3.0.4: Codex agent fixed — its libraries (openssl) now upgrade with it, and a broken install repairs itself",

@@ -52,6 +52,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Telegram-join banner: same public-read route (text + link only).
+    match /config/telegramBanner {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Remote config: announcement + feature flags
     match /config/{docId} {
       allow read: if request.auth != null;

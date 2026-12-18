@@ -1378,6 +1378,10 @@ class MainActivity : ComponentActivity() {
                     LaunchedEffect(fastAiUpdateRepo) { fastAiUpdateRepo.start() }
                     val fastAiUpdate by fastAiUpdateRepo.update.collectAsState()
                     ai.antigem.fastai.ui.components.UpdatePrompt(fastAiUpdate)
+                    // Telegram-join banner on app open (admin panel:
+                    // config/telegramBanner; defaults to the owner's channel).
+                    val telegramBanner by fastAiUpdateRepo.telegramBanner.collectAsState()
+                    ai.antigem.fastai.ui.components.TelegramJoinPrompt(telegramBanner)
                 }
             }
             }

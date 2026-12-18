@@ -31,6 +31,20 @@ data class UpdateState(
     val message: String = ""
 )
 
+/**
+ * Telegram-join banner published from the admin panel
+ * (Firestore `config/telegramBanner`). Defaults to ON with the owner's
+ * channel, so the banner shows on app open even before the panel doc
+ * exists / offline; the admin can edit or turn it off from the panel.
+ */
+data class TelegramBannerState(
+    val active: Boolean = true,
+    val title: String = "Telegram-এ Join করো",
+    val message: String = "Fast AI-এর নতুন update আর খবর পেতে আমাদের Telegram channel-এ join করো।",
+    val buttonText: String = "Join Telegram",
+    val link: String = "https://t.me/apk_motaharul_pro"
+)
+
 data class FeatureFlags(
     val websiteBuilder: Boolean = true,
     val floatingAvatar: Boolean = true
@@ -73,6 +87,9 @@ class AdminConfigRepository(private val appContext: android.content.Context? = n
 
     private val _update = MutableStateFlow(UpdateState())
     val update: StateFlow<UpdateState> = _update.asStateFlow()
+
+    private val _telegramBanner = MutableStateFlow(TelegramBannerState())
+    val telegramBanner: StateFlow<TelegramBannerState> = _telegramBanner.asStateFlow()
 
     private val _announcements = MutableStateFlow<List<AnnouncementItem>>(emptyList())
     val announcements: StateFlow<List<AnnouncementItem>> = _announcements.asStateFlow()
@@ -186,6 +203,19 @@ class AdminConfigRepository(private val appContext: android.content.Context? = n
                         _update.value = UpdateState()
                     }
                 }
+            db.collection("config").document("telegramBanner")
+                .addSnapshotListener { snapshot, _ ->
+                    if (snapshot != null && snapshot.exists()) {
+                        val d = TelegramBannerState()
+                        _telegramBanner.value = TelegramBannerState(
+                            active = snapshot.getBoolean("active") ?: d.active,
+                            title = snapshot.getString("title")?.ifBlank { d.title } ?: d.title,
+                            message = snapshot.getString("message")?.ifBlank { d.message } ?: d.message,
+                            buttonText = snapshot.getString("buttonText")?.ifBlank { d.buttonText } ?: d.buttonText,
+                            link = snapshot.getString("link")?.ifBlank { d.link } ?: d.link
+                        )
+                    }
+                }
         } catch (_: Exception) {
             // Offline / not signed in / rules not deployed yet — defaults stay.
         }
@@ -201,28 +231,49 @@ class AdminConfigRepository(private val appContext: android.content.Context? = n
                 val projectId = config.optString("firebaseProjectId")
                 val apiKey = config.optString("firebaseApiKey")
                 if (projectId.isBlank() || apiKey.isBlank()) return@Thread
-                val url = java.net.URL(
-                    "https://firestore.googleapis.com/v1/projects/" + projectId +
-                        "/databases/(default)/documents/config/update?key=" + apiKey
-                )
-                val conn = url.openConnection() as java.net.HttpURLConnection
-                conn.connectTimeout = 15000
-                conn.readTimeout = 15000
-                if (conn.responseCode !in 200..299) return@Thread
-                val body = conn.inputStream.bufferedReader().use { it.readText() }
-                val fields = org.json.JSONObject(body).optJSONObject("fields") ?: return@Thread
-                fun str(name: String): String =
-                    fields.optJSONObject(name)?.optString("stringValue") ?: ""
-                fun num(name: String): Long =
-                    fields.optJSONObject(name)?.optString("integerValue")?.toLongOrNull() ?: 0L
-                _update.value = UpdateState(
-                    latestVersionCode = num("latestVersionCode"),
-                    latestVersion = str("latestVersion"),
-                    downloadUrl = str("downloadUrl"),
-                    message = str("message")
-                )
+                fun fetchFields(doc: String): org.json.JSONObject? {
+                    val url = java.net.URL(
+                        "https://firestore.googleapis.com/v1/projects/" + projectId +
+                            "/databases/(default)/documents/config/" + doc + "?key=" + apiKey
+                    )
+                    val conn = url.openConnection() as java.net.HttpURLConnection
+                    conn.connectTimeout = 15000
+                    conn.readTimeout = 15000
+                    if (conn.responseCode !in 200..299) return null
+                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                    return org.json.JSONObject(body).optJSONObject("fields")
+                }
+                fetchFields("update")?.let { fields ->
+                    fun str(name: String): String =
+                        fields.optJSONObject(name)?.optString("stringValue") ?: ""
+                    fun num(name: String): Long =
+                        fields.optJSONObject(name)?.optString("integerValue")?.toLongOrNull() ?: 0L
+                    _update.value = UpdateState(
+                        latestVersionCode = num("latestVersionCode"),
+                        latestVersion = str("latestVersion"),
+                        downloadUrl = str("downloadUrl"),
+                        message = str("message")
+                    )
+                }
+                // Telegram banner: same public-read route as config/update
+                // (rule in fast-ai-firestore.rules). Until that rule is
+                // published this silently keeps the built-in defaults.
+                fetchFields("telegramBanner")?.let { fields ->
+                    val d = TelegramBannerState()
+                    fun str(name: String, fallback: String): String =
+                        fields.optJSONObject(name)?.optString("stringValue")
+                            ?.ifBlank { fallback } ?: fallback
+                    _telegramBanner.value = TelegramBannerState(
+                        active = fields.optJSONObject("active")
+                            ?.optBoolean("booleanValue", d.active) ?: d.active,
+                        title = str("title", d.title),
+                        message = str("message", d.message),
+                        buttonText = str("buttonText", d.buttonText),
+                        link = str("link", d.link)
+                    )
+                }
             } catch (_: Exception) {
-                // Offline / rule not published yet — no update prompt, app unchanged.
+                // Offline / rule not published yet — defaults stay, app unchanged.
             }
         }.start()
     }
